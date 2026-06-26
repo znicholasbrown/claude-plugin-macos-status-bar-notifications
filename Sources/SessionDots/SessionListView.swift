@@ -1,21 +1,35 @@
 import SwiftUI
 import SessionDotsCore
 
-struct SessionListView: View {
-    let views: [SessionView]
+/// Observable backing store for the popover. The controller mutates `views` on each
+/// poll; SwiftUI updates the rows in place — the hosting controller is never recreated,
+/// so the popover doesn't flicker or resize-oscillate.
+@MainActor
+final class PopoverModel: ObservableObject {
+    @Published var views: [SessionView]
     let config: Config
     let onTap: (String) -> Void
 
+    init(views: [SessionView], config: Config, onTap: @escaping (String) -> Void) {
+        self.views = views
+        self.config = config
+        self.onTap = onTap
+    }
+}
+
+struct SessionListView: View {
+    @ObservedObject var model: PopoverModel
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if views.isEmpty {
+            if model.views.isEmpty {
                 Text("No active Claude Code sessions")
                     .foregroundStyle(.secondary)
                     .padding(12)
             } else {
-                ForEach(views, id: \.record.sessionId) { view in
+                ForEach(model.views, id: \.record.sessionId) { view in
                     Button {
-                        onTap(view.record.sessionId)
+                        model.onTap(view.record.sessionId)
                     } label: {
                         HStack(spacing: 8) {
                             Circle()
@@ -53,7 +67,7 @@ struct SessionListView: View {
     }
 
     private func swiftColor(_ s: DisplayState) -> Color {
-        let a = appearance(for: s, config: config)
+        let a = appearance(for: s, config: model.config)
         return Color(red: a.color.red, green: a.color.green, blue: a.color.blue)
             .opacity(a.filled ? a.color.alpha : 0.5)
     }

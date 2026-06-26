@@ -7,6 +7,8 @@ final class StatusItemController {
     private let item: NSStatusItem
     private let config: Config
     private let popover = NSPopover()
+    private let activator = TerminalActivator()
+    private var popoverModel: PopoverModel!
     private var views: [SessionView] = []
     private var pulsePhase: CGFloat = 0
     private var pulseTimer: Timer?
@@ -19,6 +21,23 @@ final class StatusItemController {
         item.button?.target = self
         item.button?.action = #selector(togglePopover)
         popover.behavior = .transient
+
+        // Build the popover content exactly once. Polling updates flow through the model,
+        // so the hosting controller is never recreated (which previously caused flicker /
+        // size oscillation while the popover was open).
+        popoverModel = PopoverModel(views: views, config: config) { [weak self] id in
+            guard let self else { return }
+            self.onMarkSeen?(id)
+            if let record = self.views.first(where: { $0.record.sessionId == id })?.record {
+                self.activator.activate(record)
+            }
+            self.popover.performClose(nil)
+        }
+        let hosting = NSHostingController(rootView: SessionListView(model: popoverModel))
+        // SwiftUI drives the size; setting it once here gives a determinate size before the
+        // first show so the popover anchors to the status item instead of centering.
+        hosting.sizingOptions = [.preferredContentSize]
+        popover.contentViewController = hosting
 
         // Animate pulse for working dots.
         let t = Timer(timeInterval: 1.0 / 15.0, repeats: true) { [weak self] _ in
@@ -38,7 +57,11 @@ final class StatusItemController {
     func update(_ views: [SessionView]) {
         self.views = views
         render()
-        if popover.isShown { updatePopoverContent() }
+        // Only push to the popover when the data actually changed, so an open popover
+        // isn't invalidated every poll tick.
+        if popoverModel.views != views {
+            popoverModel.views = views
+        }
     }
 
     private func render() {
@@ -96,15 +119,8 @@ final class StatusItemController {
         if popover.isShown {
             popover.performClose(nil)
         } else if let button = item.button {
-            updatePopoverContent()
+            if popoverModel.views != views { popoverModel.views = views }
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
-    }
-
-    private func updatePopoverContent() {
-        let root = SessionListView(views: views, config: config) { [weak self] id in
-            self?.onMarkSeen?(id)
-        }
-        popover.contentViewController = NSHostingController(rootView: root)
     }
 }

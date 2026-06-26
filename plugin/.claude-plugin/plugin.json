@@ -1,5 +1,5 @@
 {
   "name": "session-dots",
   "description": "Menu-bar status dots for Claude Code sessions (working / needs-input / dormant).",
-  "version": "0.1.1"
+  "version": "0.1.3"
 }
