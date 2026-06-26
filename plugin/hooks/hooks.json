@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/SessionDots.app/Contents/MacOS/SessionDots", "args": ["emit"] } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/SessionDots.app/Contents/MacOS/SessionDots", "args": ["emit"] } ] }
+    ],
+    "PreToolUse": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/SessionDots.app/Contents/MacOS/SessionDots", "args": ["emit"] } ] }
+    ],
+    "PostToolUse": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/SessionDots.app/Contents/MacOS/SessionDots", "args": ["emit"] } ] }
+    ],
+    "Notification": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/SessionDots.app/Contents/MacOS/SessionDots", "args": ["emit"] } ] }
+    ],
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/SessionDots.app/Contents/MacOS/SessionDots", "args": ["emit"] } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/bin/SessionDots.app/Contents/MacOS/SessionDots", "args": ["emit"] } ] }
+    ]
+  }
+}

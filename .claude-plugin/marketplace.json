@@ -1,0 +1,13 @@
+{
+  "name": "sessiondots-local",
+  "owner": {
+    "name": "Nicholas Brown"
+  },
+  "plugins": [
+    {
+      "name": "session-dots",
+      "source": "./plugin",
+      "description": "Menu-bar status dots for Claude Code sessions (working / needs-input / dormant)."
+    }
+  ]
+}
